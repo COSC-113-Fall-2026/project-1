@@ -43,11 +43,14 @@ public class AdministratorConsole {
     }
 
     public static void runAdminMenu(Scanner scanner, AccountManager manager) {
-        while (true) {
+        StudentManager students = new StudentManager("data/students.txt");        while (true) {
             System.out.println("\nAdministrator Account Menu ");
             System.out.println("1. View faculty login accounts");
             System.out.println("2. Create faculty login account");
             System.out.println("3. Update faculty account password");
+            System.out.println("4. Add student");
+            System.out.println("5. View students");
+            System.out.println("6. Update student");
             System.out.println("0. Log out");
             System.out.print("Choice: ");
             String choice = scanner.nextLine();
@@ -76,6 +79,17 @@ public class AdministratorConsole {
                         System.out.println("Password updated and saved.");
                     }
                     break;
+                case "4":
+                    addStudent(scanner, students);
+                    break;
+
+                case "5":
+                    students.showStudents();
+                    break;
+
+                case "6":
+                    updateStudent(scanner, students);
+                    break;
                 case "0":
                     return;
                 default:
@@ -83,4 +97,59 @@ public class AdministratorConsole {
             }
         }
     }
+    
+private static void addStudent(Scanner scanner, StudentManager students) {
+
+    System.out.print("Student ID: ");
+    String id = scanner.nextLine();
+
+    System.out.print("Student name: ");
+    String name = scanner.nextLine();
+
+    System.out.print("Major: ");
+    String major = scanner.nextLine();
+
+    System.out.print("Current semester: ");
+
+    try {
+        int semester = Integer.parseInt(scanner.nextLine());
+
+        if (students.addStudent(id, name, major, semester)) {
+            System.out.println("Student added successfully.");
+        }
+
+    } catch (NumberFormatException e) {
+        System.out.println("Please enter a valid number.");
+    }
+}
+
+private static void updateStudent(Scanner scanner, StudentManager students) {
+
+    System.out.print("Enter student ID: ");
+    String id = scanner.nextLine();
+
+    if (students.findStudent(id) == null) {
+        System.out.println("Student not found.");
+        return;
+    }
+
+    System.out.print("New student name: ");
+    String name = scanner.nextLine();
+
+    System.out.print("New major: ");
+    String major = scanner.nextLine();
+
+    System.out.print("New semester: ");
+
+    try {
+        int semester = Integer.parseInt(scanner.nextLine());
+
+        if (students.updateStudent(id, name, major, semester)) {
+            System.out.println("Student updated successfully.");
+        }
+
+    } catch (NumberFormatException e) {
+        System.out.println("Please enter a valid number.");
+    }
+}
 }
