@@ -43,7 +43,6 @@ public class AdministratorConsole {
         }
     }
 
-    // Keep this overload so any teammate's code using the original signature will work.
     public static void runAdminMenu(Scanner scanner, AccountManager manager) {
         runAdminMenu(scanner, manager, new StudentManager("data/students.txt"));
     }
@@ -53,7 +52,7 @@ public class AdministratorConsole {
         FacultyManager faculty = new FacultyManager("data/faculty.txt");
         AdvisorManager advisors = new AdvisorManager("data/advisors.txt");
         while (true) {
-            System.out.println("\n Administrator Menu ");
+            System.out.println("\n--- Administrator Menu ---");
             System.out.println("1. View faculty login accounts");
             System.out.println("2. Create faculty login account");
             System.out.println("3. Update faculty account password");
@@ -165,8 +164,12 @@ public class AdministratorConsole {
         System.out.print("New semester (press Enter to keep current): ");
         String semesterText = scanner.nextLine().trim();
         try {
-            int semester = semesterText.isEmpty() ? oldStudent.getCurrentSemester()
-                    : Integer.parseInt(semesterText);
+            int semester;
+            if (semesterText.isEmpty()) {
+                semester = oldStudent.getCurrentSemester();
+            } else {
+                semester = Integer.parseInt(semesterText);
+            }
             if (students.updateStudent(id, name, major, semester)) {
                 System.out.println("Student updated and saved.");
             }
