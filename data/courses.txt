@@ -1,2 +1,2 @@
-COSC112|Java Programming|F001
+COSC112|Computer Science I|F001
 MATH226|Calculus II|F002
