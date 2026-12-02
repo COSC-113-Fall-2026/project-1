@@ -1,16 +1,22 @@
 package project1;
+
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.PrintWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
+
 public class StudentManager {
+
     private RegisteredStudent[] students = new RegisteredStudent[100];
     private int count = 0;
     private String filename;
+
     public StudentManager(String filename) {
         this.filename = filename;
         loadStudents();
     }
+
     public RegisteredStudent findStudent(String id) {
         for (int i = 0; i < count; i++) {
             if (students[i].getId().equalsIgnoreCase(id)) {
@@ -19,28 +25,39 @@ public class StudentManager {
         }
         return null;
     }
-    public boolean addStudent(String id, String name,
-                              String major, int semester) {
-        if (findStudent(id) != null) {
-            System.out.println("Student already exists.");
-            return false;
-        }
-        if (count >= students.length) {
-            System.out.println("Student list is full.");
-            return false;
-        }
-        if (id.isEmpty() || name.isEmpty() || major.isEmpty()
-                || id.contains("|") || name.contains("|")
-                || major.contains("|") || semester < 1) {
+
+    public boolean addStudent(String id, String name, String major, int semester) {
+        if (id == null || name == null || major == null ||
+                id.trim().isEmpty() || name.trim().isEmpty() || major.trim().isEmpty() ||
+                id.contains("|") || name.contains("|") || major.contains("|") ||
+                id.contains("\n") || name.contains("\n") || major.contains("\n") ||
+                semester < 1) {
             System.out.println("Invalid student information.");
             return false;
         }
-        students[count] = new RegisteredStudent(
-                id, name, major, semester);
+
+        if (findStudent(id) != null) {
+            System.out.println("Student ID already exists.");
+            return false;
+        }
+
+        if (count == students.length) {
+            System.out.println("Student list is full.");
+            return false;
+        }
+
+        students[count] = new RegisteredStudent(id, name, major, semester);
         count++;
-        saveStudents();
+
+        if (!saveStudents()) {
+            count--;
+            students[count] = null;
+            return false;
+        }
         return true;
     }
+
+ 
     public void showStudents() {
         if (count == 0) {
             System.out.println("No students found.");
@@ -50,63 +67,86 @@ public class StudentManager {
             }
         }
     }
-    public boolean updateStudent(String id, String name,
-                                 String major, int semester) {
+
+    public boolean updateStudent(String id, String name, String major, int semester) {
         RegisteredStudent student = findStudent(id);
         if (student == null) {
             System.out.println("Student not found.");
             return false;
         }
-        if (name.isEmpty() || major.isEmpty()
-                || name.contains("|") || major.contains("|")
-                || semester < 1) {
+
+        if (name == null || major == null || name.trim().isEmpty() || major.trim().isEmpty() ||
+                name.contains("|") || major.contains("|") ||
+                name.contains("\n") || major.contains("\n") || semester < 1) {
             System.out.println("Invalid student information.");
             return false;
         }
+
         for (int i = 0; i < count; i++) {
             if (students[i] == student) {
-                RegisteredStudent updated = new RegisteredStudent(
-                        id, name, major, semester);
+                RegisteredStudent updated = new RegisteredStudent(id, name, major, semester);
                 updated.assignAdvisor(student.getAdvisor());
                 students[i] = updated;
-                saveStudents();
+
+                if (!saveStudents()) {
+                    students[i] = student;
+                    return false;
+                }
                 return true;
             }
         }
         return false;
     }
+
     public void loadStudents() {
+        count = 0;
         try {
             Scanner input = new Scanner(new File(filename));
+
             while (input.hasNextLine() && count < students.length) {
                 String line = input.nextLine();
-                if (!line.isEmpty()) {
-                    String[] data = line.split("\\|");
-                    if (data.length == 4) {
-                        String id = data[0];
-                        String name = data[1];
-                        String major = data[2];
-                        int semester = Integer.parseInt(data[3]);
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                String[] data = line.split("\\|", -1);
+
+                if (data.length != 4) {
+                    System.out.println("Skipping invalid student record.");
+                    continue;
+                }
+
+                try {
+                    int semester = Integer.parseInt(data[3]);
+                    if (!data[0].isEmpty() && !data[1].isEmpty() && !data[2].isEmpty()
+                            && semester >= 1 && findStudent(data[0]) == null) {
                         students[count] = new RegisteredStudent(
-                                id, name, major, semester);
+                                data[0], data[1], data[2], semester);
                         count++;
+                    } else {
+                        System.out.println("Skipping invalid or duplicate student record.");
                     }
+                } catch (NumberFormatException e) {
+                    System.out.println("Skipping student with invalid semester.");
                 }
             }
             input.close();
+
         } catch (FileNotFoundException e) {
-            System.out.println("Student file not found.");
+            System.out.println("Could not find " + filename);
         }
     }
-    public void saveStudents() {
+
+    public boolean saveStudents() {
         try {
-            PrintWriter output = new PrintWriter(filename);
+            FileWriter writer = new FileWriter(filename);
             for (int i = 0; i < count; i++) {
-                output.println(students[i].toFileLine());
+                writer.write(students[i].toFileLine() + "\n");
             }
-            output.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("Could not save student records.");
+            writer.close();
+            return true;
+        } catch (IOException e) {
+            System.out.println("Error saving student records.");
+            return false;
         }
     }
 }
