@@ -36,10 +36,23 @@ public class AdministratorConsole {
             } else if (account.getRole().equals("ADMIN")) {
                 System.out.println("Administrator login successful.");
                 runAdminMenu(scanner, manager, students);
-            } else {
-                System.out.println("Faculty login successful for " + account.getUsername() + ".");
-                System.out.println("Faculty advising menu will be added by another group member.");
-            }
+            
+} else if (account.getRole().equals("FACULTY")) {
+    System.out.println("Faculty login successful for " + account.getUsername() + ".");
+
+    CourseManager courses = new CourseManager(
+            "data/courses.txt", "data/enrollments.txt");
+
+    TranscriptManager transcripts = new TranscriptManager(
+            "data/transcripts.txt");
+
+    AdvisorManager advisors = new AdvisorManager("data/advisors.txt");
+
+    FacultyAcademicMenu.run(scanner, account.getFacultyId(),
+            students, courses, transcripts, advisors);
+} else {
+    System.out.println("Invalid account role.");
+}
         }
     }
 
