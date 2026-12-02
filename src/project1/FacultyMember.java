@@ -1,7 +1,7 @@
 package project1;
 
 public abstract class FacultyMember {
-    public abstract void completeAdvisingForm(AdvisingRecord record);
+    public abstract void completeAdvisingForm(AdvisingRecord record); 
     private String facultyID; 
     private String name; 
     private String department; 
@@ -13,7 +13,7 @@ public abstract class FacultyMember {
         this.department = department;
         this.email = email;
         this.advisingHours = advisingHours;
-    }
+    } 
 public String getFacultyID() {
         return facultyID;
     }
@@ -43,5 +43,20 @@ public String getFacultyID() {
     }
     public void setAdvisingHours(int advisingHours) {
         this.advisingHours = advisingHours;
+    }
+    public void adviseStudent(Student student, int requestedHours) {
+        if (isAvailableForAdvising(requestedHours)) {
+            advisingHours -= requestedHours;
+            System.out.println("Advising session completed for " + student.getName() + ". Remaining advising hours: " + advisingHours);
+        } else {
+            System.out.println("Advising session is not available for " + student.getName() + ". Requested: " + requestedHours + ", Times Available: " + advisingHours);
+        }
+    }
+public boolean isAvailableForAdvising(int requestedHours) {
+        return requestedHours <= advisingHours;
+    }
+@Override 
+public String toString() {
+return "FacultyMember[" + name + "], facultyID=" + facultyID  + ", department=" + department + ", email='" + email + ", advisingHours=" + advisingHours + ']';
     }
 }
