@@ -1,0 +1,2 @@
+F001|Professor Jones|Computer Science|pjones@example.edu|Monday 2-4 PM
+F002|Professor Smith|Mathematics|psmith@example.edu|Tuesday 1-3 PM
