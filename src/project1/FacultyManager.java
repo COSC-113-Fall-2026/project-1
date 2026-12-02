@@ -2,7 +2,8 @@ package project1;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.PrintWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class FacultyManager {
@@ -114,18 +115,14 @@ public class FacultyManager {
 
     public boolean saveFaculty() {
         try {
-            PrintWriter output = new PrintWriter(filename);
+            FileWriter writer = new FileWriter(filename);
             for (int i = 0; i < count; i++) {
-                output.println(faculty[i].toFileLine());
+                writer.write(faculty[i].toFileLine() + "\n");
             }
-            output.close();
-            if (output.checkError()) {
-                System.out.println("Error writing faculty records.");
-                return false;
-            }
+            writer.close();
             return true;
-        } catch (FileNotFoundException e) {
-            System.out.println("Could not save faculty records.");
+        } catch (IOException e) {
+            System.out.println("Error saving faculty records.");
             return false;
         }
     }
