@@ -5,7 +5,6 @@ import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.Scanner;
 
-// Keeps advisor assignments in a separate file so existing student code stays unchanged.
 public class AdvisorManager {
     private String[] studentIds = new String[100];
     private String[] facultyIds = new String[100];
@@ -26,7 +25,11 @@ public class AdvisorManager {
 
     public String getAdvisorId(String studentId) {
         int index = findIndex(studentId);
-        return index == -1 ? null : facultyIds[index];
+        if (index == -1) {
+            return null;
+        } else {
+            return facultyIds[index];
+        }
     }
 
     public boolean isAssignedTo(String studentId, String facultyId) {
@@ -94,7 +97,6 @@ public class AdvisorManager {
         }
     }
 
-    // Teammate building the faculty menu can use this after checking faculty login ID.
     public void showAdvisees(String facultyId) {
         boolean found = false;
         for (int i = 0; i < count; i++) {
