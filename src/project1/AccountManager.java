@@ -1,54 +1,90 @@
 package project1;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.Scanner;
 
 public class AccountManager {
+
     private UserAccount[] accounts = new UserAccount[100];
     private int count = 0;
-    private final Path filePath;
+    private String filename;
 
-    public AccountManager(String fileName) {
-        filePath = Path.of(fileName);
+    public AccountManager(String filename) {
+        this.filename = filename;
         loadAccounts();
     }
 
+    private boolean validField(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return false;
+        }
+        if (value.contains("|") || value.contains("\n") || value.contains("\r")) {
+            return false;
+        }
+        return true;
+    }
 
     private void loadAccounts() {
-        if (!Files.exists(filePath)) {
-            System.out.println("Error: Cannot find " + filePath + ". Login accounts were not loaded.");
-            return;
-        }
+        count = 0;
 
-        try (BufferedReader reader = Files.newBufferedReader(filePath)) {
-            String line;
-            int lineNumber = 0;
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-                if (line.isBlank()) {
+        try {
+            Scanner input = new Scanner(new File(filename));
+
+            while (input.hasNextLine() && count < accounts.length) {
+                String line = input.nextLine();
+
+                if (line.trim().isEmpty()) {
                     continue;
                 }
 
-                String[] parts = line.split("\\|", -1);
-                if (parts.length != 4 || parts[0].isBlank() || parts[1].isBlank()
-                        || (!parts[2].equals("ADMIN") && !parts[2].equals("FACULTY"))
-                        || (parts[2].equals("FACULTY") && parts[3].isBlank())) {
-                    System.out.println("Skipping invalid account at line " + lineNumber);
+        
+                String[] data = line.split("\\|", -1);
+
+                if (data.length != 4) {
+                    System.out.println("Skipping an invalid account record.");
                     continue;
                 }
-                if (findByUsername(parts[0]) != null || count == accounts.length
-                        || (parts[2].equals("FACULTY") && facultyIdExists(parts[3]))) {
-                    System.out.println("Skipping duplicate or excess account at line " + lineNumber);
+
+                String username = data[0];
+                String password = data[1];
+                String role = data[2];
+                String facultyId = data[3];
+
+                if (!validField(username) || !validField(password)) {
+                    System.out.println("Skipping an invalid account record.");
                     continue;
                 }
-                accounts[count++] = new UserAccount(parts[0], parts[1], parts[2], parts[3]);
+
+                if (!role.equals("ADMIN") && !role.equals("FACULTY")) {
+                    System.out.println("Skipping account with invalid role.");
+                    continue;
+                }
+
+                if (role.equals("FACULTY") && !validField(facultyId)) {
+                    System.out.println("Skipping faculty account without a faculty ID.");
+                    continue;
+                }
+
+                if (findByUsername(username) != null) {
+                    System.out.println("Skipping duplicate username: " + username);
+                    continue;
+                }
+
+                if (role.equals("FACULTY") && facultyIdExists(facultyId)) {
+                    System.out.println("Skipping duplicate faculty ID: " + facultyId);
+                    continue;
+                }
+
+                accounts[count] = new UserAccount(username, password, role, facultyId);
+                count++;
             }
-        } catch (IOException e) {
-            System.out.println("Error reading user accounts: " + e.getMessage());
+
+            input.close();
+
+        } catch (FileNotFoundException e) {
+            System.out.println("Could not find account file: " + filename);
         }
     }
 
@@ -89,48 +125,54 @@ public class AccountManager {
 
     public boolean createFacultyAccount(String username, String password, String facultyId) {
         if (!validField(username) || !validField(password) || !validField(facultyId)) {
-            System.out.println("All fields are required and cannot contain | characters.");
+            System.out.println("All fields are required. Do not enter | characters.");
             return false;
         }
+
         if (findByUsername(username) != null || facultyIdExists(facultyId)) {
-            System.out.println("That username or faculty ID is already registered.");
+            System.out.println("Username or faculty ID already exists.");
             return false;
         }
-        if (count == accounts.length) {
+
+        if (count >= accounts.length) {
             System.out.println("Account list is full.");
             return false;
         }
 
-        accounts[count++] = new UserAccount(username, password, "FACULTY", facultyId);
+        accounts[count] = new UserAccount(username, password, "FACULTY", facultyId);
+        count++;
+
         if (!saveAccounts()) {
-            accounts[--count] = null; // Undo if saving failed.
+            count--;
+            accounts[count] = null;
             return false;
         }
+
         return true;
     }
 
     public boolean changeFacultyPassword(String username, String newPassword) {
         UserAccount account = findByUsername(username, "FACULTY");
+
         if (account == null || !validField(newPassword)) {
-            System.out.println("Faculty account not found or invalid new password.");
+            System.out.println("Faculty account not found or password is invalid.");
             return false;
         }
 
-        int index = -1;
         for (int i = 0; i < count; i++) {
             if (accounts[i] == account) {
-                index = i;
-                break;
+                UserAccount oldAccount = accounts[i];
+                accounts[i] = new UserAccount(account.getUsername(), newPassword,
+                        "FACULTY", account.getFacultyId());
+
+                if (!saveAccounts()) {
+                    accounts[i] = oldAccount;
+                    return false;
+                }
+                return true;
             }
         }
-        UserAccount replacement = new UserAccount(account.getUsername(), newPassword,
-                "FACULTY", account.getFacultyId());
-        accounts[index] = replacement;
-        if (!saveAccounts()) {
-            accounts[index] = account;
-            return false;
-        }
-        return true;
+        return false;
     }
 
     public void showFacultyAccounts() {
@@ -146,26 +188,26 @@ public class AccountManager {
         }
     }
 
-    private boolean validField(String value) {
-        return value != null && !value.isBlank() && !value.contains("|")
-                && !value.contains("\n") && !value.contains("\r");
-    }
-
     private boolean saveAccounts() {
-        Path temporaryFile = filePath.resolveSibling(filePath.getFileName() + ".tmp");
         try {
-            try (BufferedWriter writer = Files.newBufferedWriter(temporaryFile)) {
-                for (int i = 0; i < count; i++) {
-                    writer.write(accounts[i].toFileLine());
-                    writer.newLine();
-                }
+            PrintWriter output = new PrintWriter(filename);
+
+            for (int i = 0; i < count; i++) {
+                output.println(accounts[i].toFileLine());
             }
-            Files.move(temporaryFile, filePath,
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+            output.close();
+
+            if (output.checkError()) {
+                System.out.println("Error writing account file.");
+                return false;
+            }
             return true;
-        } catch (IOException e) {
-            System.out.println("Error saving user accounts: " + e.getMessage());
+
+        } catch (FileNotFoundException e) {
+            System.out.println("Could not save account file: " + filename);
             return false;
         }
     }
 }
+
