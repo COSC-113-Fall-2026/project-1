@@ -2,7 +2,8 @@ package project1;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.PrintWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class AccountManager {
@@ -39,7 +40,6 @@ public class AccountManager {
                     continue;
                 }
 
-        
                 String[] data = line.split("\\|", -1);
 
                 if (data.length != 4) {
@@ -190,24 +190,15 @@ public class AccountManager {
 
     private boolean saveAccounts() {
         try {
-            PrintWriter output = new PrintWriter(filename);
-
+            FileWriter writer = new FileWriter(filename);
             for (int i = 0; i < count; i++) {
-                output.println(accounts[i].toFileLine());
+                writer.write(accounts[i].toFileLine() + "\n");
             }
-
-            output.close();
-
-            if (output.checkError()) {
-                System.out.println("Error writing account file.");
-                return false;
-            }
+            writer.close();
             return true;
-
-        } catch (FileNotFoundException e) {
-            System.out.println("Could not save account file: " + filename);
+        } catch (IOException e) {
+            System.out.println("Error saving accounts.");
             return false;
         }
     }
 }
-
