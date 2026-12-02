@@ -2,7 +2,8 @@ package project1;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.PrintWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class AdvisorManager {
@@ -134,18 +135,14 @@ public class AdvisorManager {
 
     public boolean saveAssignments() {
         try {
-            PrintWriter output = new PrintWriter(filename);
+            FileWriter writer = new FileWriter(filename);
             for (int i = 0; i < count; i++) {
-                output.println(studentIds[i] + "|" + facultyIds[i]);
+                writer.write(studentIds[i] + "|" + facultyIds[i] + "\n");
             }
-            output.close();
-            if (output.checkError()) {
-                System.out.println("Error writing advisor assignments.");
-                return false;
-            }
+            writer.close();
             return true;
-        } catch (FileNotFoundException e) {
-            System.out.println("Could not save advisor assignments.");
+        } catch (IOException e) {
+            System.out.println("Error saving advisor assignments.");
             return false;
         }
     }
