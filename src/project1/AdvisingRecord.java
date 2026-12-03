@@ -1,10 +1,12 @@
 package project1;
 
-public abstract class AdvisingRecord {
+public class AdvisingRecord {
     private String studentID;
     private String facultyID;
     private String advisingDate;
     private String advisingNotes;
+    private String approvedCourses;
+    private String alternateCourses;
     public AdvisingRecord(String studentID, String facultyID, String advisingDate, String advisingNotes) {
         this.studentID = studentID;
         this.facultyID = facultyID;
@@ -34,5 +36,20 @@ public abstract class AdvisingRecord {
     public void setAdvisingNotes(String advisingNotes) {
         this.advisingNotes = advisingNotes;
     }
-    public abstract void completeAdvisingForm(AdvisingRecord record); 
+    
+    public String getApprovedCourses() {
+       return approvedCourses;
+    }
+
+    public void setApprovedCourses(String approvedCourses) {
+        this.approvedCourses = approvedCourses;
+    }
+
+    public String getAlternateCourses() {
+       return alternateCourses;
+}
+
+    public void setAlternateCourses(String alternateCourses) {
+       this.alternateCourses = alternateCourses;
+    }
 }
