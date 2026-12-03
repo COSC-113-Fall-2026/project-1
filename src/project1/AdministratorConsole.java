@@ -48,7 +48,7 @@ public class AdministratorConsole {
 
     AdvisorManager advisors = new AdvisorManager("data/advisors.txt");
 
-    FacultyAcademicMenu.run(scanner, account.getFacultyId(),
+    FacultyPortal.run(scanner, account.getFacultyId(),
             students, courses, transcripts, advisors);
 } else {
     System.out.println("Invalid account role.");
