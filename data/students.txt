@@ -1,0 +1,2 @@
+S001|Maya Johnson|Computer Science|3
+S002|Daniel Brooks|Cybersecurity|2
